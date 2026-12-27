@@ -1732,6 +1732,13 @@ function unpaidText(t, k) {
         return head + '\nالجميع مسدد ✅';
     return head + '\n' + rows.map(function (r, i) { return (i + 1) + '- ' + r; }).join('\n') + '\n\nبرجاء السداد في أقرب وقت. شكرًا لتعاونكم 🙏';
 }
+function unpaidOne(t, k) {
+    return S.players.filter(function (p) { if (p.team != t) return false; var s = sub(p.id), eff = (S.fee || 0) * (half(s, k) ? .5 : 1), a = +s.a[k] || 0; return !s.ex && !(a > 0 && (!eff || a >= eff)); }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
+}
+function unpaidMsg(p, k) {
+    var s = sub(p.id), eff = (S.fee || 0) * (half(s, k) ? .5 : 1), a = +s.a[k] || 0, rest = eff - a;
+    return 'السلام عليكم، ولي أمر اللاعب ' + p.name + '\n' + (DUE[k] <= today ? 'برجاء العلم أنه لم يتم استكمال سداد' : 'تذكير بموعد سداد') + ' الدورة ' + DORA[k] + ' (' + DN[k] + ')' + (rest > 0 ? '\nالمبلغ المتبقي: ' + rest + ' ج' : '') + '\nبرجاء السداد في أقرب وقت. شكرًا لتعاونكم 🙏\nنادي سموحة - مينى باسكت مواليد 2015';
+}
 function unpaidDlg(t0) {
     var tm = t0;
     var o = modal('<div class="uh"><h3>قوائم غير المسددين</h3><label>الفريق <select id="ut">' + teams().map(function (t) { return '<option value="' + esc(t) + '"' + (t == tm ? ' selected' : '') + '>' + esc(TNAME[t] || t) + '</option>'; }).join('') + '</select></label><button class="ux" id="ux" aria-label="إغلاق">✕</button></div><div class="ug" id="ub"></div><div class="uf"><button id="uc">إغلاق</button></div>');
@@ -1748,6 +1755,8 @@ function unpaidDlg(t0) {
             tas[i].value = tx;
             ch.className = 'chip ' + (n ? 'r' : 'g');
             ch.textContent = n ? n + ' غير مسدد' : 'الجميع مسدد';
+            var kk = +tas[i].dataset.k, L = unpaidOne(tm, kk);
+            if (L.length) tas[i].parentNode.insertAdjacentHTML('beforeend', '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;padding:8px">📲 إرسال لكل ولي أمر لوحده</summary>' + L.map(function (p) { return '<button data-one="' + p.id + '" data-d="' + kk + '" style="display:block;width:100%;text-align:right;margin:4px 0;padding:10px">📲 ' + esc(p.name) + '</button>'; }).join('') + '</details>');
         }
     };
     draw();
@@ -1757,6 +1766,11 @@ function unpaidDlg(t0) {
         var b = e.target.closest('button');
         if (!b)
             return;
+        if (b.dataset.one) {
+            var q = S.players.filter(function (p) { return p.id == b.dataset.one; })[0];
+            if (q) { window.open(labWaUrl(q, unpaidMsg(q, +b.dataset.d)), '_blank'); b.style.opacity = '.45'; }
+            return;
+        }
         var k = b.dataset.cp !== undefined ? b.dataset.cp : b.dataset.wa;
         var ta = o.querySelector('textarea[data-k="' + k + '"]');
         if (b.dataset.wa !== undefined) {
