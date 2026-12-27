@@ -3366,8 +3366,7 @@ function labCardHtml(p, r, edit, D) {
 }
 function labPlayers() { return S.players.filter(function (p) { return !LAB.team || p.team == LAB.team; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); }); }
 function labRate(pid, k, v) { var ev = labMk(pid, LAB.rnd); ev.s[k] = (+ev.s[k] === v) ? 0 : v; save(); }
-function labWaUrl(p, t) { var ph = String(p.t1 || '').replace(/\D/g, ''); return 'https://wa.me/' + (/^01\d{9}$/.test(ph) ? '20' + ph.slice(1) : '') + '?text=' + encodeURIComponent(t); }
-function labWaMsg(p, r) {
+function labWaUrl(p, t) { var ph = ''; [p.t1, p.t2].some(function (v) { var d = String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '').replace(/^00/, ''); if (/^01\d{9}$/.test(d)) d = '2' + d; else if (/^1\d{9}$/.test(d)) d = '20' + d; if (/^201\d{9}$/.test(d)) ph = d; return !!ph; }); if (!ph) toast('مفيش رقم صحيح لولي الأمر، اختار المستلم بنفسك'); return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(t); } function labWaMsg(p, r) {
     var D = anData({ team: p.team }), c = D.pc[p.id] || { p: 0, a: 0 }, ev = labEvx(p, r), mp = labMp(p), ov = labOverall(ev), sw = labSW(ev), rl = labRN(r);
     var L = ['السلام عليكم، ولي أمر اللاعب ' + labShort(p.name) + ' (' + tl(p.team) + ')', 'تقرير ' + rl + ' - موسم ' + LSEASON, 'نسبة الحضور: ' + anPc(anP(c.p, c.a)) + ' (' + c.p + ' حضور)'];
     if (mp.t) L.push('المشاركة في المباريات: ' + Math.round(mp.pct * 100) + '% (' + mp.n + ' من ' + mp.t + ')');
@@ -3612,7 +3611,7 @@ function vLab() {
         var a = e.target.closest('button,a'); if (!a) return;
         var d = a.dataset, pl = function (id) { return S.players.filter(function (x) { return x.id == id; })[0]; }, i = P.map(function (p) { return p.id; }).indexOf(LAB.pid);
         if (d.op) { LAB.pid = d.op; LAB.mode = 'card'; vLab(); window.scrollTo(0, 0); }
-        else if (d.wa) { var q2 = pl(d.wa); if (q2) window.open('https://wa.me/?text=' + encodeURIComponent(labMsg(q2)), '_blank'); }
+        else if (d.wa) { var q2 = pl(d.wa); if (q2) window.open(labWaUrl(q2, labMsg(q2)), '_blank'); }
         else if (d.k) { labRate(LAB.pid, d.k, +d.v); keep(labBody); }
         else if (d.sp) { labRate(d.sp, LAB.sk, +d.v); keep(labBody); }
         else if (d.cmdel != null) { var mm = labCmMembers()[+d.cmdel]; if (mm) { LAB.cmask = mm.name; labBody(); } }
@@ -5776,4 +5775,5 @@ return a.month+' '+a.year+' - '+b.month+' '+b.year+' هـ'}catch(e){return''}};
 <script id="nosel2js">(function(){function clean(e){var t=e.target;if(!t||!t.closest)return;var c=t.closest("#al,#pl,#sb,#rp");if(!c)return;setTimeout(function(){var n=c.querySelectorAll(".cact,.csel");for(var i=0;i<n.length;i++){n[i].classList.remove("cact");n[i].classList.remove("csel")}},0)}document.addEventListener("click",clean,true);document.addEventListener("pointerup",clean,true)})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 addEventListener('load',function(){if(localStorage.getItem('smpriv'))return;var l=document.createElement('label');l.style.cssText='position:fixed;bottom:12px;left:12px;z-index:99999;background:#0a5;color:#fff;padding:12px 16px;border-radius:12px;font-size:16px';l.textContent='تحميل ملف البيانات';var i=document.createElement('input');i.type='file';i.style.display='none';i.onchange=function(){i.files[0].text().then(function(t){try{(0,eval)(t);localStorage.clear();localStorage.setItem('smpriv',t);location.reload()}catch(e){alert('الملف مش مظبوط أو المساحة مش كفاية')}})};l.appendChild(i);document.body.appendChild(l)});</script>
+<style id="lite">*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;animation:none!important;transition:none!important;background-attachment:scroll!important;scroll-behavior:auto!important}body{background:#eef2f8!important}body::before,body::after{display:none!important}</style>
 </body></html>
